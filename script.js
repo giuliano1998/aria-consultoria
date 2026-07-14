@@ -113,9 +113,27 @@
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var note = document.getElementById('formNote');
-      if (note) note.classList.add('show');
-      form.querySelector('button[type="submit"]').setAttribute('disabled', 'true');
-      // Aquí se conectaría con el backend / servicio de email (Netlify Forms, Formspree, etc.)
+      var submitBtn = form.querySelector('button[type="submit"]');
+      submitBtn.setAttribute('disabled', 'true');
+
+      fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json' }
+      })
+        .then(function (response) {
+          if (response.ok) {
+            if (note) { note.textContent = note.dataset.thanks || note.textContent; note.classList.add('show'); }
+            form.reset();
+          } else {
+            if (note) { note.textContent = 'No se pudo enviar. Escríbenos a ariaconsultoria.es@gmail.com o inténtalo de nuevo.'; note.classList.add('show'); }
+            submitBtn.removeAttribute('disabled');
+          }
+        })
+        .catch(function () {
+          if (note) { note.textContent = 'No se pudo enviar. Escríbenos a ariaconsultoria.es@gmail.com o inténtalo de nuevo.'; note.classList.add('show'); }
+          submitBtn.removeAttribute('disabled');
+        });
     });
   }
 
